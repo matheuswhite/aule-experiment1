@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-aule = { git = "https://github.com/matheuswhite/aule-rs.git", rev = "3373087", default-features = false, features = [
+aule = { git = "https://github.com/matheuswhite/aule-rs.git", default-features = false, features = [
     "alloc",
 ] }
 cortex-m = { version = "0.7.6", features = ["critical-section-single-core"] }

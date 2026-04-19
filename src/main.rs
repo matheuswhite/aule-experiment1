@@ -28,23 +28,23 @@ fn main() -> ! {
     let time_mesurement = TimeMeasurement::new(board.TIMER0);
     let mut statistics = Statistics::default();
 
-    let time = Time::continuous(1e-3, 10.0);
+    let simulation = Simulation::new(1e-3, 10.0);
 
     let mut step = Step::default();
     let mut pid = PID::new(40.0, 10.0, 10.00);
-    let mut plant: SS<RK4> = Tf::new(&[1.0], &[1.0, 6.0, 11.0, 6.0]).into();
+    let mut plant = Tf::new(&[1.0], &[1.0, 6.0, 11.0, 6.0]).to_ss_controllable(RK4);
 
     println!("Starting simulation...");
 
-    for dt in time {
-        let input = dt * step.as_block();
+    for sim_state in simulation {
+        let input = sim_state * step.as_block();
         let error = input - plant.last_output();
         let (microseconds, control_signal) = time_mesurement.run(|| error * pid.as_block());
         let _output = control_signal * plant.as_block();
 
         statistics.record(microseconds);
 
-        println!("time: {}", dt.delta.sim_time().as_secs_f32());
+        println!("time: {}", sim_state.sim_time().as_secs_f32());
     }
 
     println!(
